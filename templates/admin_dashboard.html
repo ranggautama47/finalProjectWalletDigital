@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FINO - Admin Dashboard</title>
+
+    <!-- Favicon / Icon Kecil -->
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+        <!-- Header with FINO Logo -->
+        <div class="dashboard-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    F
+                </div>
+                <div class="logo-text">
+                    FINO<span>Dash</span>
+                </div>
+            </div>
+            <div class="admin-badge">
+                <i class="fas fa-crown"></i>
+                Admin Access
+            </div>
+        </div>
+
+        <!-- Stats Cards (Dinamis dengan data dari template) -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Total Users</h3>
+                    <div class="stat-number">{{ users|length }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Active Users</h3>
+                    <div class="stat-number">{{ users|selectattr('status', 'equalto', 'active')|list|length }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Total Balance</h3>
+                    <div class="stat-number">Rp {{ users|map(attribute='balance')|reject('equalto', None)|sum }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Transactions</h3>
+                    <div class="stat-number">{{ transactions|length }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Section -->
+        <div class="section-title">
+            <i class="fas fa-users-cog"></i>
+            <h2>User Management</h2>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Balance</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td><strong>#{{ user.id }}</strong></td>
+                        <td>
+                            <i class="fas fa-user-circle" style="color: #667eea; margin-right: 5px;"></i>
+                            {{ user.username }}
+                        </td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            <span class="role-badge {% if user.role == 'admin' %}role-admin{% endif %}">
+                                {% if user.role == 'admin' %}
+                                    <i class="fas fa-crown"></i>
+                                {% else %}
+                                    <i class="fas fa-user"></i>
+                                {% endif %}
+                                {{ user.role }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge {% if user.status == 'active' %}status-active{% else %}status-suspended{% endif %}">
+                                <i class="fas {% if user.status == 'active' %}fa-check-circle{% else %}fa-ban{% endif %}"></i>
+                                {{ user.status }}
+                            </span>
+                        </td>
+                        <td class="amount">Rp {{ user.balance or 0 }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                {% if user.role != "admin" %}
+                                    <a href="/admin/promote/{{ user.id }}" class="btn-action btn-promote">
+                                        <i class="fas fa-arrow-up"></i> Promote
+                                    </a>
+                                {% endif %}
+
+                                {% if user.role != "admin" and user.status == "active" %}
+                                    <a href="/admin/suspend/{{ user.id }}" class="btn-action btn-suspend">
+                                        <i class="fas fa-ban"></i> Suspend
+                                    </a>
+                                {% endif %}
+
+                                {% if user.wallet_id %}
+                                    <a href="/admin/reset/{{ user.wallet_id }}" class="btn-action btn-reset">
+                                        <i class="fas fa-sync-alt"></i> Reset Balance
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Transactions Section -->
+        <div class="section-title">
+            <i class="fas fa-history"></i>
+            <h2>Transaction History</h2>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                    <tr>
+                        <td><strong>#{{ tx.id }}</strong></td>
+                        <td>
+                            <i class="fas fa-user-circle" style="color: #667eea; margin-right: 5px;"></i>
+                            {{ tx.username }}
+                        </td>
+                        <td>
+                            <span class="role-badge">
+                                {% if tx.type == 'credit' %}
+                                    <i class="fas fa-arrow-up" style="color: #28c76f;"></i>
+                                {% else %}
+                                    <i class="fas fa-arrow-down" style="color: #ea5455;"></i>
+                                {% endif %}
+                                {{ tx.type }}
+                            </span>
+                        </td>
+                        <td>{{ tx.category }}</td>
+                        <td class="amount">Rp {{ tx.amount }}</td>
+                        <td>
+                            <i class="far fa-calendar-alt" style="color: #667eea; margin-right: 5px;"></i>
+                            {{ tx.created_at }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Logout Button -->
+        <div style="text-align: right;">
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FINO - Transaction History</title>
+
+    <!-- Favicon / Icon Kecil -->
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+      <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}">
+</head>
+<body>
+    <div class="history-container">
+        <!-- Header dengan Logo FINO -->
+        <div class="history-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    F
+                </div>
+                <div class="logo-text">
+                    FINO<span>History</span>
+                </div>
+            </div>
+            <div class="logo-icon" style="width: 40px; height: 40px; font-size: 22px; transform: rotate(0);">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+
+        <!-- Back to Dashboard -->
+        <a href="/dashboard" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
+        <!-- Title and Filters -->
+        <div class="title-section">
+            <h2>
+                <i class="fas fa-history"></i>
+                Transaction History
+            </h2>
+
+            <div class="filter-section">
+                <button class="filter-btn" onclick="filterTransactions('income')">
+                    <i class="fas fa-arrow-up"></i> Income
+                </button>
+                <button class="filter-btn" onclick="filterTransactions('expense')">
+                    <i class="fas fa-arrow-down"></i> Expense
+             </button>
+                <button class="filter-btn" onclick="filterTransactions('transfer')">
+                    <i class="fas fa-exchange-alt"></i> Transfer
+                </button>
+                <div class="search-box">
+                    <form method="get" action="/history" class="search-box">
+                        <input type="text" name="search" placeholder="Search transactions...">
+                        <button type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        {% set total_income = transactions|selectattr('type', 'equalto', 'income')|sum(attribute='amount') %}
+        {% set total_expense = transactions|selectattr('type', 'equalto', 'expense')|sum(attribute='amount') %}
+        {% set total_transfer = transactions|selectattr('type', 'equalto', 'transfer')|sum(attribute='amount') %}
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Total Income</h4>
+                    <div class="stat-number">Rp {{ total_income|default(0) }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-arrow-up"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Total Expense</h4>
+                    <div class="stat-number">Rp {{ total_expense|default(0) }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Total Transfer</h4>
+                    <div class="stat-number">Rp {{ total_transfer|default(0) }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Total Transactions</h4>
+                    <div class="stat-number">{{ transactions|length }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Table -->
+        {% if transactions %}
+        <div class="table-container">
+            <table id="transactionsTable">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr data-type="{{ t.type }}" data-status="{{ t.status }}">
+                        <td>
+                            <span class="type-badge
+                                {% if t.type == 'credit' %}type-credit
+                                {% elif t.type == 'debit' %}type-debit
+                                {% elif t.type == 'transfer' %}type-transfer
+                                {% else %}type-payment{% endif %}">
+
+                                {% if t.type == 'credit' %}
+                                    <i class="fas fa-arrow-up"></i> Credit
+                                {% elif t.type == 'debit' %}
+                                    <i class="fas fa-arrow-down"></i> Debit
+                                {% elif t.type == 'transfer' %}
+                                    <i class="fas fa-exchange-alt"></i> Transfer
+                                {% else %}
+                                    <i class="fas fa-credit-card"></i> {{ t.type }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% if t.category == 'topup' %}
+                                <i class="fas fa-plus-circle" style="color: #667eea; margin-right: 5px;"></i>
+                            {% elif t.category == 'payment' %}
+                                <i class="fas fa-qrcode" style="color: #ff9f43; margin-right: 5px;"></i>
+                            {% elif t.category == 'transfer' %}
+                                <i class="fas fa-paper-plane" style="color: #28c76f; margin-right: 5px;"></i>
+                            {% endif %}
+                            {{ t.category }}
+                        </td>
+                        <td>
+                            <i class="far fa-file-alt" style="color: #667eea; margin-right: 5px;"></i>
+                            {{ t.description or '-' }}
+                        </td>
+                        <td class="amount {% if t.type == 'credit' %}amount-positive{% elif t.type == 'debit' %}amount-negative{% endif %}">
+                            {% if t.type == 'debit' %}-{% endif %}
+                            Rp {{ t.amount }}
+                        </td>
+                        <td>
+                            <span class="status-badge
+                                {% if t.status == 'success' %}status-success
+                                {% elif t.status == 'pending' %}status-pending
+                                {% elif t.status == 'failed' %}status-failed{% endif %}">
+
+                                {% if t.status == 'success' %}
+                                    <i class="fas fa-check-circle"></i> Success
+                                {% elif t.status == 'pending' %}
+                                    <i class="fas fa-clock"></i> Pending
+                                {% elif t.status == 'failed' %}
+                                    <i class="fas fa-times-circle"></i> Failed
+                                {% else %}
+                                    {{ t.status }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <i class="far fa-calendar-alt" style="color: #667eea; margin-right: 5px;"></i>
+                            {{ t.created_at }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+
+            {% if page > 1 %}
+                <a href="/history?page={{ page - 1 }}" class="page-btn">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            {% endif %}
+
+            {% for p in range(1, total_pages + 1) %}
+                <a href="/history?page={{ p }}"
+                class="page-btn {% if p == page %}active{% endif %}">
+                {{ p }}
+                </a>
+            {% endfor %}
+
+            {% if page < total_pages %}
+                <a href="/history?page={{ page + 1 }}" class="page-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+
+        </div>
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <i class="fas fa-history"></i>
+            <h3>No Transactions Yet</h3>
+            <p>Your transaction history will appear here</p>
+            <a href="/topup" class="back-button" style="margin-top: 20px; display: inline-flex;">
+                <i class="fas fa-plus"></i> Make Your First Transaction
+            </a>
+        </div>
+        {% endif %}
+    </div>
+        <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+
+</body>
+</html>

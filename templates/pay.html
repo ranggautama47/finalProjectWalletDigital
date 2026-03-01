@@ -1,0 +1,159 @@
+    <!DOCTYPE html>
+<html>
+<head>
+ <title>FINO - QRIS Payment</title>
+     <!-- Favicon / Icon Kecil -->
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+      <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+     <link rel="stylesheet" href="{{ url_for('static', filename='css/pay.css') }}">
+</head>
+<body>
+    <div class="payment-container">
+        <!-- Header dengan Logo FINO -->
+        <div class="payment-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    F
+                </div>
+                <div class="logo-text">
+                    FINO<span>Pay</span>
+                </div>
+            </div>
+            <div class="logo-icon" style="width: 40px; height: 40px; font-size: 22px; transform: rotate(0);">
+                <i class="fas fa-qrcode"></i>
+            </div>
+        </div>
+
+        <!-- Back to Dashboard -->
+        <a href="/dashboard" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
+        <!-- Title Section -->
+        <div class="title-section">
+            <h2>
+                <i class="fas fa-qrcode"></i>
+                QRIS Payment
+            </h2>
+            <p>Scan or generate QRIS code for payment</p>
+        </div>
+
+        <!-- QRIS Animation -->
+        <div class="qris-animation">
+            <div class="qris-box">
+                <i class="fas fa-qrcode"></i>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="form-container">
+            <!-- Balance Info (Dynamic from backend) -->
+            <div class="balance-info">
+                <div class="balance-label">
+                    <i class="fas fa-wallet"></i>
+                    Your Balance
+                </div>
+                <div class="balance-amount" id="balanceDisplay" 
+                    data-balance="{{ wallet.balance if wallet else 0 }}">
+                    Rp {{ wallet.balance if wallet else '0' }}
+                </div>
+            </div>
+
+            <form method="post" id="paymentForm">
+                <!-- Amount Input -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-money-bill-wave"></i>
+                        Amount
+                    </label>
+                    <div class="input-group">
+                        <span class="currency">Rp</span>
+                        <input type="number" name="amount" placeholder="Enter amount" required min="1000" step="1000">
+                    </div>
+                    <small style="color: #666; display: block; margin-top: 5px; font-size: 12px;">
+                        <i class="fas fa-info-circle"></i> Minimum payment Rp 1.000
+                    </small>
+                </div>
+
+                <!-- Category Selection -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-tag"></i>
+                        Category
+                    </label>
+                    <div class="input-group">
+                        <select name="category" required id="categorySelect">
+                            <option value="" disabled selected>Select category</option>
+                            <option value="Belanja" data-icon="shopping-cart">🛍️ Belanja</option>
+                            <option value="Transportasi" data-icon="bus">🚗 Transportasi</option>
+                            <option value="Tagihan" data-icon="file-invoice">📄 Tagihan</option>
+                            <option value="Lainnya" data-icon="ellipsis-h">📌 Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Category Preview (Dynamic) -->
+                <div id="categoryPreview" style="display: none; margin-bottom: 15px;">
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(102, 126, 234, 0.05); border-radius: 10px;">
+                        <div id="categoryIcon" class="category-icon icon-belanja" style="width: 40px; height: 40px; font-size: 18px;">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; color: #333;" id="categoryName">Belanja</div>
+                            <div style="font-size: 12px; color: #666;">Selected category</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description / Note -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-pen"></i>
+                        Note (Optional)
+                    </label>
+                    <div class="note-area">
+                        <textarea name="description" placeholder="e.g., Coffee purchase, Bill payment, etc."></textarea>
+                    </div>
+                </div>
+
+                <!-- QRIS Info -->
+                <div class="qris-info">
+                    <i class="fas fa-shield-alt"></i>
+                    <div class="qris-info-text">
+                        <strong>Secure QRIS Payment</strong>
+                        Your payment will be processed securely with QRIS standard
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-qrcode"></i>
+                    Generate QRIS Code
+                </button>
+            </form>
+        </div>
+
+        <!-- Quick Amount Suggestions -->
+        <div style="margin-top: 20px;">
+            <p style="color: #666; font-size: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 5px;">
+                <i class="fas fa-bolt" style="color: #667eea;"></i>
+                Quick Amount:
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button onclick="setAmount(50000)" class="quick-amount" style="padding: 8px 15px; background: rgba(102, 126, 234, 0.1); border: none; border-radius: 50px; color: #667eea; cursor: pointer; font-weight: 500;">Rp 50K</button>
+                <button onclick="setAmount(100000)" class="quick-amount" style="padding: 8px 15px; background: rgba(102, 126, 234, 0.1); border: none; border-radius: 50px; color: #667eea; cursor: pointer; font-weight: 500;">Rp 100K</button>
+                <button onclick="setAmount(250000)" class="quick-amount" style="padding: 8px 15px; background: rgba(102, 126, 234, 0.1); border: none; border-radius: 50px; color: #667eea; cursor: pointer; font-weight: 500;">Rp 250K</button>
+                <button onclick="setAmount(500000)" class="quick-amount" style="padding: 8px 15px; background: rgba(102, 126, 234, 0.1); border: none; border-radius: 50px; color: #667eea; cursor: pointer; font-weight: 500;">Rp 500K</button>
+            </div>
+        </div>
+    </div>
+
+<script src="{{ url_for('static', filename='js/pay.js') }}"></script>
+</body>
+</html>

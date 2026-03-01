@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <title>Scan QRIS</title>
+     <!-- Favicon / Icon Kecil -->
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+      <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+     <link rel="stylesheet" href="{{ url_for('static', filename='css/show_qr.css') }}">
+</head>
+<body>
+    <div class="qr-container">
+        <!-- Header dengan Logo FINO -->
+        <div class="qr-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    F
+                </div>
+                <div class="logo-text">
+                    FINO<span>QRIS</span>
+                </div>
+            </div>
+            <div class="logo-icon" style="width: 40px; height: 40px; font-size: 22px; transform: rotate(0);">
+                <i class="fas fa-qrcode"></i>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <a href="/pay" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            Back to Payment
+        </a>
+
+        <!-- Title Section -->
+        <div class="title-section">
+            <h2>
+                <i class="fas fa-qrcode"></i>
+                Scan QRIS
+            </h2>
+            <p>Scan this QR code with your mobile banking app</p>
+        </div>
+
+        <!-- QR Code Card -->
+        <div class="qr-card">
+            <!-- QR Code with Animation -->
+            <div class="qr-code-container">
+                <img src="{{ url_for('static', filename='qrcodes/' + qr_image + '.png') }}" class="qr-image">
+
+                <!-- Scan Animation -->
+                <div class="scan-animation">
+                    <div class="scan-line"></div>
+                </div>
+            </div>
+
+            <!-- Timer (Optional) -->
+            <div class="timer">
+                <i class="fas fa-hourglass-half"></i>
+                QR Code expires in <span id="timer">05:00</span>
+            </div>
+        </div>
+
+        <!-- Transaction Details -->
+        <div class="details-card">
+            <div class="details-title">
+                <i class="fas fa-receipt"></i>
+                Transaction Details
+            </div>
+
+            <!-- Amount -->
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-money-bill-wave"></i>
+                    Amount
+                </div>
+                <div class="amount-value">Rp {{ amount }}</div>
+            </div>
+
+            <!-- Category with Badge -->
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-tag"></i>
+                    Category
+                </div>
+                <div>
+                    <span class="category-badge
+                        {% if category == 'Belanja' %}category-belanja
+                        {% elif category == 'Transportasi' %}category-transportasi
+                        {% elif category == 'Tagihan' %}category-tagihan
+                        {% else %}category-lainnya{% endif %}">
+
+                        {% if category == 'Belanja' %}
+                            <i class="fas fa-shopping-cart"></i>
+                        {% elif category == 'Transportasi' %}
+                            <i class="fas fa-bus"></i>
+                        {% elif category == 'Tagihan' %}
+                            <i class="fas fa-file-invoice"></i>
+                        {% else %}
+                            <i class="fas fa-ellipsis-h"></i>
+                        {% endif %}
+
+                        {{ category }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Note -->
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-pen"></i>
+                    Note
+                </div>
+                <div class="note-box">
+                    <i class="fas fa-quote-left"></i>
+                    <span class="note-text">{{ description or 'No note added' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Form -->
+        <form id="confirmForm" method="post" action="/process_qr/{{ qr_image }}">
+            <button type="submit" class="confirm-btn">
+                <i class="fas fa-check-circle"></i>
+                Confirm Payment
+            </button>
+        </form>
+
+        <!-- Cancel Link -->
+        <a href="/pay" class="cancel-btn">
+            <i class="fas fa-times-circle"></i>
+            Cancel Transaction
+        </a>
+
+        <!-- Payment Instructions -->
+        <div style="margin-top: 20px; padding: 15px; background: rgba(102, 126, 234, 0.02); border-radius: 12px; font-size: 13px; color: #666;">
+            <p style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <i class="fas fa-info-circle" style="color: #667eea;"></i>
+                <strong>Payment Instructions:</strong>
+            </p>
+            <ol style="margin-left: 30px; line-height: 1.6;">
+                <li>Open your mobile banking app</li>
+                <li>Select QRIS payment / Scan QR</li>
+                <li>Scan the QR code above</li>
+                <li>Verify the amount and details</li>
+                <li>Enter your PIN to confirm</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script>
+    const QR_IMAGE_TOKEN = "{{ qr_image }}";
+    </script>
+    <script src="{{ url_for('static', filename='js/show_qr.js') }}"></script>
+  </body>
+</html>

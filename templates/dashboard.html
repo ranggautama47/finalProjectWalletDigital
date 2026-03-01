@@ -1,0 +1,146 @@
+<!-- ini adalah file HTML, bukan JavaScript -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+
+    <!-- Favicon / Icon Kecil -->
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome 6 (Free) untuk icon-icon keren -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+     <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+<body>
+
+    <div class="dashboard-main">
+        <!-- Header dengan Logo -->
+        <div class="dashboard-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    F
+                </div>
+                <div class="logo-text">
+                    FINO<span>Pay</span>
+                </div>
+            </div>
+            <div class="logo-icon" style="width: 40px; height: 40px; font-size: 22px; transform: rotate(0);">
+                <i class="fas fa-bell"></i>
+            </div>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="balance-card">
+            <div class="balance-info">
+                <h3>
+                    <i class="fas fa-wallet"></i>
+                    Your Balance
+                </h3>
+                <div class="amount">Rp {{ wallet.balance }}</div>
+            </div>
+            <div class="balance-icon">
+                <i class="fas fa-credit-card"></i>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav>
+            <a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="/topup"><i class="fas fa-arrow-up"></i> Top Up</a>
+            <a href="/pay"><i class="fas fa-qrcode"></i> Pay QRIS</a>
+            <a href="/transfer"><i class="fas fa-exchange-alt"></i> Transfer</a>
+            <a href="/history"><i class="fas fa-history"></i> History</a>
+        </nav>
+
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>
+                <i class="fas fa-hand-peace"></i>
+                Welcome back, {{ user.username }}!
+            </h1>
+            <div class="greeting">
+                <i class="fas fa-calendar-alt"></i>
+                {{ current_time }} <!-- Optional: Tambahkan variable ini di backend -->
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-container">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h2>
+                        <i class="fas fa-calendar-week"></i>
+                        Weekly Summary
+                    </h2>
+                    <span class="chart-period">Last 7 days</span>
+                </div>
+                <canvas id="weeklyChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h2>
+                        <i class="fas fa-calendar-alt"></i>
+                        Monthly Summary
+                    </h2>
+                    <span class="chart-period">Last 30 days</span>
+                </div>
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h3>
+                <i class="fas fa-bolt"></i>
+                Quick Actions
+            </h3>
+            <div class="action-buttons">
+                <a href="/topup" class="action-btn">
+                    <i class="fas fa-plus-circle"></i>
+                    Top Up
+                </a>
+                <a href="/pay" class="action-btn">
+                    <i class="fas fa-qrcode"></i>
+                    Pay QRIS
+                </a>
+                <a href="/transfer" class="action-btn">
+                    <i class="fas fa-paper-plane"></i>
+                    Transfer
+                </a>
+                <a href="/history" class="action-btn">
+                    <i class="fas fa-clock"></i>
+                    History
+                </a>
+            </div>
+        </div>
+
+        <!-- Logout -->
+        <div class="logout-section">
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Kirim data ke JS -->
+    <script>
+        window.weeklyData = {{ weekly | tojson  }};
+        window.monthlyData = {{ monthly | tojson  }};
+    </script>
+
+    <!-- JS custom -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

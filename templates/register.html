@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - FINO</title>
+
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Hubungkan ke auth.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+    <!-- LEFT IMAGE -->
+    <div class="auth-image">
+        <img src="{{ url_for('static', filename='images/register.png') }}" alt="Register Illustration">
+    </div>
+
+    <!-- RIGHT FORM -->
+    <div class="auth-form">
+        <div class="auth-card">
+
+            <div class="logo">
+                <i class="fas fa-wallet"></i> FINO
+            </div>
+
+            <h2>Create Account</h2>
+            <p class="subtitle">Start managing your finance</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="flash-message">
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="/register" method="post">
+
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input name="username" placeholder="Username" required>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input name="email" type="email" placeholder="Email" required>
+                </div>
+                <div class="input-group password-group">
+                    <i class="fas fa-lock"></i>
+                    <input id="password" name="password" type="password" placeholder="Password" required>
+                    <span class="toggle-password" onclick="togglePassword('password', this)">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+
+                <div class="input-group password-group">
+                    <i class="fas fa-lock"></i>
+                    <input id="confirmation" name="confirmation" type="password" placeholder="Confirm Password" required>
+                    <span class="toggle-password" onclick="togglePassword('confirmation', this)">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+                <button type="submit" class="btn-primary">
+                    Register
+                </button>
+            </form>
+
+            <div class="switch">
+                Already have an account?
+                <a href="/login">Login</a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+<script>
+    function togglePassword(fieldId, el) {
+        const input = document.getElementById(fieldId);
+        const icon = el.querySelector("i");
+
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        }
+    }
+
+    // Auto hide flash
+    setTimeout(() => {
+        const flash = document.querySelector(".flash-message");
+        if (flash) {
+            flash.style.opacity = "0";
+            setTimeout(() => flash.remove(), 500);
+        }
+    }, 3000);
+</script>
+</body>
+</html>
